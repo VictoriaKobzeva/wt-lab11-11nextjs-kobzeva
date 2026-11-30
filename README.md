@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Лабораторная работа WT-11. Обзорная работа с Next.js
 
-## Getting Started
+Проект: **wt-lab11-11nextjs-kobzeva**
 
-First, run the development server:
+Учебное веб-приложение на Next.js (App Router): страницы, маршрутизация,
+переиспользуемый компонент, серверные компоненты и API-маршрут.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **GitHub:** <https://github.com/VictoriaKobzeva/wt-lab11-11nextjs-kobzeva>
+- **Демо на Render:** <https://wt-lab11-11nextjs-kobzeva.onrender.com>
+- **Отчёт:** `wt-lab11-kobzeva.docx`
+- **Node.js:** 22.23.5, Next.js 16.4.6, React 19.3.0
+
+## Маршруты
+
+| URL | Что показывает |
+|---|---|
+| `/` | Главная страница с навигацией |
+| `/about` | О приложении |
+| `/products` | Каталог товаров (серверный `fetch` из API) |
+| `/products/1` … `/products/6` | Страница отдельного товара |
+| `/contacts` | Контакты |
+| `/api/products` | JSON со списком товаров |
+
+## Структура проекта
+
+```text
+wt-lab11-11nextjs-kobzeva/
+├── app/
+│   ├── api/products/route.ts     # GET /api/products
+│   ├── components/ProductCard.tsx
+│   ├── data/products.ts          # данные товаров
+│   ├── products/page.tsx         # каталог
+│   ├── products/[id]/page.tsx    # карточка товара
+│   ├── about/page.tsx
+│   ├── contacts/page.tsx
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── docs/
+│   ├── build_report.py
+│   └── img/
+├── public/
+├── package.json
+├── render.yaml
+└── tsconfig.json
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Как это работает
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **App Router:** структура каталогов `app` задаёт адреса страниц. Файл
+  `app/about/page.tsx` соответствует `/about`, а `app/products/[id]/page.tsx` —
+  динамическому маршруту `/products/1`.
+- **Компонент:** `ProductCard` принимает `name`, `category`, `price`,
+  `description`, `isAvailable` и выводит карточку с бейджами и кнопкой.
+- **Серверный компонент:** страница `/products` получает данные через `fetch`
+  к `/api/products` на сервере и отдаёт браузеру готовый HTML. Абсолютный адрес
+  собирается из заголовков `host` и `x-forwarded-proto`, поэтому одинаково
+  работает локально и на Render. Данные обёрнуты в `<Suspense>` — Next.js 16
+  стримит страницу и показывает заглушку до загрузки.
+- **API-маршрут:** `app/api/products/route.ts` экспортирует `GET`, который
+  возвращает `Response.json(products)`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Локальный запуск
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Приложение откроется на <http://localhost:3000>.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Проверка production-сборки:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run build
+npm start
+```
 
-## Deploy on Vercel
+## Публикация на Render
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Web Service (Runtime: Node):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Build Command: `npm install && npm run build`
+- Start Command: `npm start`
+- Health Check Path: `/`
+- Переменные окружения: `NODE_VERSION=22.23.5`, `NEXT_TELEMETRY_DISABLED=1`
